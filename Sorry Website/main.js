@@ -1,88 +1,120 @@
 
-const container = document.querySelector(".container");
 const question = document.querySelector(".question");
 const gif = document.querySelector(".gif");
 const yesBtn = document.querySelector(".yes-btn");
 const noBtn = document.querySelector(".no-btn");
-const btnGrp = document.querySelector(".btn-group");
+const prompts = [
+  {
+    question: "Suno naa!!",
+    image: "images/cute.gif",
+    alt: "Cute animated illustration",
+    yes: "Bolo",
+    no: "No",
+  },
+  {
+    question: "I'm SORRY",
+    image: "images/sorry.png",
+    alt: "Sorry illustration",
+    yes: "Accha thik hai",
+    no: "No",
+  },
+  {
+    question: "Soch lo acche se!",
+    image: "images/download.gif",
+    alt: "Animated character asking you to reconsider",
+    yes: "Accha thik hai",
+    no: "Nahi Sochna",
+  },
+  {
+    question: "Ak baar ar soch lo",
+    image: "images/sadlife.gif",
+    alt: "Sad animated character",
+    yes: "Chalo maan gai",
+    no: "Final no",
+  },
+  {
+    question: "Manja nah! kitna bhav khayegi",
+    image: "images/run.gif",
+    alt: "Animated character running away",
+    yes: "No",
+    no: "Yes",
+  },
+  {
+    question: "Hehehe, I knew it!",
+    image: "images/love.gif",
+    alt: "Happy animated character",
+  },
+];
+
+let promptIndex = 0;
+
+function renderPrompt() {
+  const prompt = prompts[promptIndex];
+  const finished = promptIndex === prompts.length - 1;
+
+  question.textContent = prompt.question;
+  gif.src = prompt.image;
+  gif.alt = prompt.alt;
+  yesBtn.hidden = finished;
+  noBtn.hidden = finished;
+
+  if (!finished) {
+    yesBtn.textContent = prompt.yes;
+    noBtn.textContent = prompt.no;
+  }
+}
+
+function accept() {
+  promptIndex = prompts.length - 1;
+  renderPrompt();
+}
+
+function reconsider() {
+  promptIndex = promptIndex === 0 ? 2 : promptIndex + 1;
+  renderPrompt();
+}
+
+function moveYesButton() {
+  const margin = 16;
+  const maxLeft = Math.max(margin, window.innerWidth - yesBtn.offsetWidth - margin);
+  const maxTop = Math.max(margin, window.innerHeight - yesBtn.offsetHeight - margin);
+
+  yesBtn.style.position = "fixed";
+  yesBtn.style.left = `${margin + Math.random() * (maxLeft - margin)}px`;
+  yesBtn.style.top = `${margin + Math.random() * (maxTop - margin)}px`;
+}
 
 yesBtn.addEventListener("click", () => {
-  question.innerHTML = "I'm SORRY";
-  gif.src = "images/sorry.png";
-  gif.style.height = "300px"; 
-gif.style.width = "400px"; 
-  noBtn.innerHTML = "No";
-  yesBtn.innerHTML = "Accha thik hai";
+  if (promptIndex === prompts.length - 2) {
+    moveYesButton();
+    return;
+  }
 
-  yesBtn.addEventListener("click", () => {
-    question.innerHTML = "Hehehe!! I knew It";
-    gif.src = "images/love.gif";
-    yesBtn.style.display = "none";
-    noBtn.style.display = "none";
-  })
+  if (promptIndex === 0) {
+    promptIndex = 1;
+    renderPrompt();
+    return;
+  }
 
-  noBtn.addEventListener("click", () => {
-    question.innerHTML = "Soch lo acche se!";
-    gif.src = "images/download.gif";
-    yesBtn.innerHTML = "Accha thik hai";
-    noBtn.innerHTML = "Nahi Sochna";
-
-    yesBtn.addEventListener("click", () => {
-      question.innerHTML = "Hehehe, I knew it!";
-      gif.src = "images/love.gif";
-      yesBtn.style.display = "none";
-      noBtn.style.display = "none";
-    })
-
-    noBtn.addEventListener("click", () => {
-      question.innerHTML = "Ak baar ar soch lo";
-      gif.src = "images/sadlife.gif";
-      yesBtn.innerHTML = "Chalo maan gai";
-      noBtn.innerHTML = "Final no";
-
-      yesBtn.addEventListener("click", () => {
-        question.innerHTML = "Hehehe, I knew it!";
-        gif.src = "images/love.gif";
-        yesBtn.style.display = "none";
-        noBtn.style.display = "none";
-      });
-
-      noBtn.addEventListener("click", () => {
-        question.innerHTML = "Manja nah! kitna bhav khayegi";
-        gif.src = "images/run.gif";
-        yesBtn.innerHTML = "No";
-        noBtn.innerHTML = "Yes";
-
-        noBtn.addEventListener("click", () => {
-          question.innerHTML = "Hehehe, I knew it!";
-          gif.src = "images/love.gif";
-          yesBtn.style.display = "none";
-          noBtn.style.display = "none";
-        })
-        // Hover effect for the "yes" button
-        yesBtn.addEventListener("mouseover", () => {
-          const yesBtnRect = yesBtn.getBoundingClientRect();
-          const screenWidth = window.innerWidth;
-          const screenHeight = window.innerHeight;
-          const margin = 50; // Margin from each side
-        
-          // Calculate maximum available space for the button
-          const maxX = screenWidth - yesBtnRect.width - margin * 2; // Considering margin on both sides
-          const maxY = screenHeight - yesBtnRect.height - margin * 2; // Considering margin on both sides
-        
-          // Generate random position within the available space
-          const randomX = Math.max(margin, Math.floor(Math.random() * maxX)) + margin; // Add margin to X position
-          const randomY = Math.max(margin, Math.floor(Math.random() * maxY)) + margin; // Add margin to Y position
-        
-          yesBtn.style.left = randomX + "px";
-          yesBtn.style.top = randomY + "px";
-        });
-        
-        
-      });
-    });
-  });
+  accept();
 });
+
+noBtn.addEventListener("click", () => {
+  if (promptIndex === prompts.length - 2) {
+    accept();
+    return;
+  }
+
+  reconsider();
+});
+
+yesBtn.addEventListener("pointerenter", () => {
+  if (promptIndex === prompts.length - 2) {
+    moveYesButton();
+  }
+});
+
+renderPrompt();
 
 
 
